@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gridworks — Interactive Pathfinding & Maze Laboratory</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="theme-dark">
+  <div class="app-container">
+    
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <div class="nav-left">
+        <div class="brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            <path d="M6.5 14v4a2 2 0 0 0 2 2H14" stroke-dasharray="2 2" />
+            <circle cx="6.5" cy="14" r="1.5" fill="currentColor" />
+          </svg>
+          <div class="brand-text">
+            <span class="brand-title">GRIDWORKS</span>
+            <span class="brand-tag">LABORATORY</span>
+          </div>
+        </div>
+
+        <div class="active-algo-indicator" id="activeAlgoBadge">
+          <span class="indicator-dot"></span>
+          <span class="indicator-label" id="activeAlgoName">A* Search</span>
+          <span class="indicator-meta" id="activeAlgoMeta">Optimal • Weighted</span>
+        </div>
+      </div>
+
+      <div class="nav-center">
+        <!-- Quick stats summary in header -->
+        <div class="header-status" id="headerStatus">Ready</div>
+      </div>
+
+      <div class="nav-right">
+        <button id="btnCompareModal" class="btn btn-secondary" title="Compare all algorithms on current grid">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 20V10M12 20V4M6 20v-6" />
+          </svg>
+          <span>Compare All</span>
+        </button>
+
+        <button id="btnShortcutsModal" class="btn btn-icon-only" title="Keyboard Shortcuts" aria-label="Keyboard Shortcuts">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <div class="main-layout">
+      
+      <!-- Side Control Panel -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-scroll">
+
+          <!-- Section A: Algorithm Selection -->
+          <div class="panel-section">
+            <div class="section-header">
+              <span class="section-title">A. Algorithm</span>
+              <span class="section-badge">4 Available</span>
+            </div>
+            <div class="algo-selector-grid">
+              <button class="algo-card active" data-algo="astar" id="cardAstar">
+                <div class="algo-card-top">
+                  <span class="algo-name">A* Search</span>
+                  <span class="pill pill-cyan">Heuristic</span>
+                </div>
+                <p class="algo-desc">Guides search via Manhattan heuristic. Optimal & efficient.</p>
+              </button>
+
+              <button class="algo-card" data-algo="dijkstra" id="cardDijkstra">
+                <div class="algo-card-top">
+                  <span class="algo-name">Dijkstra</span>
+                  <span class="pill pill-purple">Weighted</span>
+                </div>
+                <p class="algo-desc">Min-heap priority search. Guarantees lowest path cost.</p>
+              </button>
+
+              <button class="algo-card" data-algo="bfs" id="cardBfs">
+                <div class="algo-card-top">
+                  <span class="algo-name">BFS</span>
+                  <span class="pill pill-green">Shortest</span>
+                </div>
+                <p class="algo-desc">FIFO level traversal. Guarantees shortest unweighted path.</p>
+              </button>
+
+              <button class="algo-card" data-algo="dfs" id="cardDfs">
+                <div class="algo-card-top">
+                  <span class="algo-name">DFS</span>
+                  <span class="pill pill-gray">Exploratory</span>
+                </div>
+                <p class="algo-desc">Deep branch exploration. Not guaranteed to be shortest.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Section B: Maze Generation -->
+          <div class="panel-section">
+            <div class="section-header">
+              <span class="section-title">B. Maze Generation</span>
+            </div>
+            <div class="maze-actions">
+              <button class="btn btn-panel" id="btnMazeBacktracking">
+                <span>Recursive Backtracking</span>
+              </button>
+              <button class="btn btn-panel" id="btnMazePrims">
+                <span>Randomized Prim's</span>
+              </button>
+              <button class="btn btn-panel" id="btnMazeRandom">
+                <span>Random Maze</span>
+              </button>
+            </div>
+
+            <!-- Random Maze Density Slider -->
+            <div class="slider-row" style="margin-top: 10px;">
+              <div class="slider-label-row">
+                <label for="mazeDensity">Wall Density</label>
+                <span class="slider-val" id="densityVal">30%</span>
+              </div>
+              <input type="range" id="mazeDensity" min="15" max="50" value="30" step="1" class="custom-slider">
+            </div>
+
+            <div class="checkbox-row" style="margin-top: 8px;">
+              <label class="custom-checkbox">
+                <input type="checkbox" id="animateMazeToggle" checked>
+                <span class="checkmark"></span>
+                <span>Animate maze generation</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Section C: Grid Editing Tools -->
+          <div class="panel-section">
+            <div class="section-header">
+              <span class="section-title">C. Grid Editing</span>
+            </div>
+            <div class="tool-palette">
+              <button class="tool-btn active" data-tool="wall" id="toolWall" title="Paint Walls (Shortcut: W)">
+                <span class="tool-color-swatch wall-swatch"></span>
+                <span>Wall</span>
+              </button>
+              <button class="tool-btn" data-tool="eraser" id="toolEraser" title="Erase Obstacles (Shortcut: E)">
+                <span class="tool-color-swatch eraser-swatch"></span>
+                <span>Eraser</span>
+              </button>
+              <button class="tool-btn" data-tool="weight" id="toolWeight" title="Paint Weighted Terrain (5x cost) (Shortcut: T)">
+                <span class="tool-color-swatch weight-swatch"></span>
+                <span>Weight (5x)</span>
+              </button>
+              <button class="tool-btn" data-tool="start" id="toolStart" title="Place Start Node (Shortcut: S)">
+                <span class="tool-color-swatch start-swatch"></span>
+                <span>Start</span>
+              </button>
+              <button class="tool-btn" data-tool="dest" id="toolDest" title="Place Destination Node (Shortcut: D)">
+                <span class="tool-color-swatch dest-swatch"></span>
+                <span>Destination</span>
+              </button>
+            </div>
+            <div class="helper-hint">Tip: You can also drag the Start and Destination nodes directly on the grid.</div>
+          </div>
+
+          <!-- Section D: Execution Controls -->
+          <div class="panel-section">
+            <div class="section-header">
+              <span class="section-title">D. Execution</span>
+            </div>
+            <div class="execution-grid">
+              <button class="btn btn-primary" id="btnStart" title="Start Search (Space)">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+                <span id="btnStartText">Start</span>
+              </button>
+
+              <button class="btn btn-secondary" id="btnPause" disabled title="Pause / Resume">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4" width="4" height="16" />
+                  <rect x="14" y="4" width="4" height="16" />
+                </svg>
+                <span id="btnPauseText">Pause</span>
+              </button>
+
+              <button class="btn btn-secondary" id="btnStep" title="Execute Single Step">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="5 4 15 12 5 20 5 4" fill="currentColor" />
+                  <line x1="19" y1="5" x2="19" y2="19" />
+                </svg>
+                <span>Step</span>
+              </button>
+            </div>
+
+            <div class="secondary-exec-row">
+              <button class="btn btn-subtle" id="btnClearPath" title="Clear path and explored nodes (Shortcut: C)">
+                Clear Path
+              </button>
+              <button class="btn btn-subtle" id="btnResetGrid" title="Reset grid to default state (Shortcut: R)">
+                Reset Grid
+              </button>
+            </div>
+          </div>
+
+          <!-- Section E: Speed Control -->
+          <div class="panel-section">
+            <div class="section-header">
+              <span class="section-title">E. Animation Speed</span>
+              <span class="section-badge" id="speedBadge">Fast (75%)</span>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="speedSlider" min="5" max="100" value="75" step="1" class="custom-slider">
+              <div class="slider-ticks">
+                <span>Slow</span>
+                <span>Medium</span>
+                <span>Fast</span>
+                <span>Instant</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+      <!-- Central Canvas Workspace -->
+      <main class="grid-workspace">
+        <div class="canvas-wrapper" id="canvasContainer">
+          <canvas id="gridCanvas"></canvas>
+          
+          <!-- Floating Toast Notifications -->
+          <div class="toast-container" id="toastContainer"></div>
+        </div>
+      </main>
+
+    </div>
+
+    <!-- Bottom Information Panel -->
+    <footer class="bottom-panel">
+      <!-- Live Metrics -->
+      <div class="metrics-bar">
+        <div class="metric-card">
+          <span class="metric-label">STATUS</span>
+          <span class="metric-value status-idle" id="statStatus">IDLE</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">NODES VISITED</span>
+          <span class="metric-value" id="statVisited">0</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">PATH LENGTH</span>
+          <span class="metric-value" id="statLength">—</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">TOTAL PATH COST</span>
+          <span class="metric-value" id="statCost">—</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">COMPUTE TIME</span>
+          <span class="metric-value" id="statTime">0.0 ms</span>
+        </div>
+      </div>
+
+      <!-- Color Legend -->
+      <div class="legend-bar">
+        <div class="legend-item"><span class="legend-chip start-chip"></span><span>Start</span></div>
+        <div class="legend-item"><span class="legend-chip dest-chip"></span><span>Destination</span></div>
+        <div class="legend-item"><span class="legend-chip wall-chip"></span><span>Wall</span></div>
+        <div class="legend-item"><span class="legend-chip weight-chip"></span><span>Weight (5x)</span></div>
+        <div class="legend-item"><span class="legend-chip visited-chip"></span><span>Visited</span></div>
+        <div class="legend-item"><span class="legend-chip frontier-chip"></span><span>Frontier</span></div>
+        <div class="legend-item"><span class="legend-chip path-chip"></span><span>Path</span></div>
+        <div class="legend-item"><span class="legend-chip empty-chip"></span><span>Empty</span></div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Comparison Modal -->
+  <div class="modal-backdrop" id="compareModal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">Algorithm Benchmark Comparison</h2>
+          <p class="modal-subtitle">Executes all algorithms on the exact current grid layout without visual animation.</p>
+        </div>
+        <button class="modal-close" id="btnCloseCompareModal">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="compare-actions-bar">
+          <button class="btn btn-primary" id="btnRunComparison">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span>Run Comparison</span>
+          </button>
+          <span class="compare-note">Metrics are measured using high-resolution performance timers (performance.now()).</span>
+        </div>
+
+        <div class="comparison-table-wrap">
+          <table class="comparison-table" id="comparisonTable">
+            <thead>
+              <tr>
+                <th>Algorithm</th>
+                <th>Path Found</th>
+                <th>Nodes Visited</th>
+                <th>Path Length (Steps)</th>
+                <th>Total Cost</th>
+                <th>Compute Time</th>
+                <th>Optimality</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTbody">
+              <tr>
+                <td colspan="7" class="table-empty">Click "Run Comparison" to benchmark all algorithms on the current grid.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div class="modal-backdrop" id="shortcutsModal" style="display: none;">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2 class="modal-title">Keyboard Shortcuts</h2>
+        <button class="modal-close" id="btnCloseShortcutsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcuts-list">
+          <div class="shortcut-item">
+            <kbd>Space</kbd>
+            <span>Start or Pause algorithm execution</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>Esc</kbd>
+            <span>Stop active animation</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>C</kbd>
+            <span>Clear Path and explored nodes</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>R</kbd>
+            <span>Reset Grid to default</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>W</kbd>
+            <span>Select Wall painting tool</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>E</kbd>
+            <span>Select Eraser tool</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>T</kbd>
+            <span>Select Weighted Terrain tool</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>S</kbd>
+            <span>Select Start repositioning tool</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>D</kbd>
+            <span>Select Destination repositioning tool</span>
+          </div>
+          <div class="shortcut-item">
+            <kbd>1 - 4</kbd>
+            <span>Select Algorithm (1: A*, 2: Dijkstra, 3: BFS, 4: DFS)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/algorithms.js"></script>
+  <script src="js/grid.js"></script>
+  <script src="js/maze.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
